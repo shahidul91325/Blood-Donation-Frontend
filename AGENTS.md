@@ -304,9 +304,9 @@ Source: the Blood Donation Application assignment text supplied with this task. 
 | 19 | Input validation (both sides) | Zod validation on backend; form validation + confirm_password match on frontend | `react-hook-form`/`zod` not installed | `zod@4.6.7` installed, unused | Not Implemented |
 | 20 | Design quality (light/dark, responsive, consistent) | Modern healthcare look, consistent headings/spacing/cards, themes, animations, mobile→desktop | `app/globals.css` tokens exist; no theme toggle, no animations | n/a | Partially Implemented |
 | 21 | Loading / empty / error / success states | Skeletons, empty states, toast feedback on every data view | none exist | n/a | Not Implemented |
-| 22 | Environment configuration | Frontend config via env vars; MongoDB credentials via env; no secrets in code | no `.env*` file, no `NEXT_PUBLIC_*` usage | `.env.example` exists (still SSLCommerz-based), `.env` gitignored | Partially Implemented — backend template exists (wrong payment vars), frontend none |
+| 22 | Environment configuration | Frontend config via env vars; MongoDB credentials via env; no secrets in code | no `.env*` file, no `NEXT_PUBLIC_*` usage | `.env.example` (Stripe vars, SSLCommerz removed) + Zod validation in `src/config/env.ts` (Phase 2) | Partially Implemented — backend done; frontend env wiring pending |
 | 23 | README (both repos) | Name, purpose, live URL, key features, npm packages | `README.md` = create-next-app default | no README | Not Implemented |
-| 24 | Commit history | ≥20 meaningful frontend commits, ≥12 backend commits, descriptive messages | 1 commit (`first commit`) | 1 commit (`first commit`) | Not Implemented |
+| 24 | Commit history | ≥20 meaningful frontend commits, ≥12 backend commits, descriptive messages | 3 commits (first, Phase 1 docs, Phase 2 docs) | 3 commits (first, Phase 1 docs, Phase 2 foundation) | Not Implemented (below minimums) |
 | 25 | Production deployment | Live link works, no CORS/404/504, no errors on reload from any route | not deployed (no live URL supplied) | not deployable (no server) | Needs Verification |
 | 26 | District / upazila data | Bangladesh districts & upazilas from github.com/nuhil/bangladesh-geocode | not present | not present | Not Implemented |
 
@@ -314,7 +314,7 @@ Source: the Blood Donation Application assignment text supplied with this task. 
 
 ## 18. Known Issues and Pending Tasks
 
-1. **Commit history is at 1/20** — the repo now has `.git` (remote `origin` → `github.com/shahidul91325/Blood-Donation-Frontend`) with a single `first commit`. The assignment requires ≥20 meaningful, descriptively-messaged frontend commits (and ≥12 on the backend). Commit incrementally with every phase; never commit broken work.
+1. **Commit history is at 3/20 after Phase 2** — the repo has `.git` (remote `origin` → `github.com/shahidul91325/Blood-Donation-Frontend`) with `first commit`, the Phase 1 docs commit, and this Phase 2 docs commit. The assignment requires ≥20 meaningful, descriptively-messaged frontend commits (and ≥12 on the backend). Commit incrementally with every phase; never commit broken work.
 2. **`README.md` is the create-next-app template** — must be replaced with project name, purpose, live URL, key features, and npm packages.
 3. **Landing page hero links are placeholders** (`#join`, `#featured`) instead of `/register` and `/search-donors`.
 4. **Contact section uses fake data** (`.example` email, fictional phone/address) and has no contact form.
@@ -397,7 +397,7 @@ Order is deliberate; do not start a phase before the previous one is verified (c
 | Phase | Scope | Key outputs |
 |---|---|---|
 | **1** | Audit & architecture documentation (this phase) | Both AGENTS.md updated, traceability table, design direction, roadmap — **done** |
-| **2** | Backend foundation | `src/` modular skeleton, config + env validation, Mongo connection, `app.ts`/`server.ts`, CORS from `FRONTEND_URL`, central error handler, Zod helper, `/api/health`, npm scripts, ESLint config |
+| **2** | Backend foundation | `src/` modular skeleton, config + env validation, Mongo connection, `app.ts`/`server.ts`, CORS from `FRONTEND_URL`, central error handler, Zod helper, `/api/health`, npm scripts, ESLint config — **done (2026-12-18; ESLint config deferred — needs new deps)** |
 | **3** | Auth & users (backend) | Better Auth + JWT, register/login/me, roles/status, block guard, profile update (email immutable), admin bootstrap via DB |
 | **4** | Frontend foundation | Design system per §22, theme provider + toggle, API client + shared types, public navbar (auth-aware), dashboard sidebar layout, register/login pages, session provider with reload-safe private routes (`proxy.ts`) |
 | **5** | Donation requests | Backend module (CRUD, status transitions, volunteer rules, pagination/filter) + donor dashboard pages + public list/details + donate modal |
