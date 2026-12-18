@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
-import { Pencil, Save, X, Loader2 } from "lucide-react";
+import { Pencil, Save, X, Loader2, Camera } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { apiPatch, getApiErrorMessage } from "@/lib/api";
 import { BLOOD_GROUPS } from "@/lib/types";
@@ -19,6 +19,7 @@ export function ProfileClient() {
   const { user, refreshUser } = useAuth();
   const [editing, setEditing] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [uploadingAvatar, setUploadingAvatar] = useState(false);
   const [form, setForm] = useState({
     name: user?.name ?? "",
     bloodGroup: user?.bloodGroup ?? "",
@@ -37,6 +38,35 @@ export function ProfileClient() {
   };
 
   const handleCancel = () => setEditing(false);
+
+  const handleAvatarUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadingAvatar(true);
+    try {
+      const formData = new FormData();
+      formData.append("image", file);
+      const imgbbKey = process.env.NEXT_PUBLIC_IMAGEBB_API_KEY;
+      if (!imgbbKey) {
+        toast.error("Image upload is not configured");
+        return;
+      }
+      const res = await fetch(`https://api.imgbb.com/1/upload?key=${imgbbKey}`, { method: "POST", body: formData });
+      const json = await res.json() as { success: boolean; data?: { url?: string } };
+      if (!json.success || !json.data?.url) {
+        toast.error("Image upload failed");
+        return;
+      }
+      await apiPatch<User>("/users/me", { avatar: json.data.url });
+      await refreshUser();
+      toast.success("Avatar updated!");
+    } catch (err) {
+      toast.error(getApiErrorMessage(err));
+    } finally {
+      setUploadingAvatar(false);
+      e.target.value = "";
+    }
+  };
 
   const handleSave = async () => {
     setLoading(true);
@@ -67,10 +97,16 @@ export function ProfileClient() {
       </div>
 
       <div className="flex items-center gap-4">
-        <Avatar className="size-16">
-          <AvatarImage src={user.avatar ?? undefined} alt={user.name} />
-          <AvatarFallback className="text-lg">{user.name.charAt(0).toUpperCase()}</AvatarFallback>
-        </Avatar>
+        <div className="relative">
+          <Avatar className="size-16">
+            <AvatarImage src={user.avatar ?? undefined} alt={user.name} />
+            <AvatarFallback className="text-lg">{user.name.charAt(0).toUpperCase()}</AvatarFallback>
+          </Avatar>
+          <label className="absolute -bottom-1 -right-1 flex size-7 cursor-pointer items-center justify-center rounded-full border-2 border-background bg-primary text-primary-foreground transition-colors hover:bg-primary/90">
+            {uploadingAvatar ? <Loader2 className="size-3.5 animate-spin" /> : <Camera className="size-3.5" />}
+            <input type="file" accept="image/*" className="sr-only" onChange={handleAvatarUpload} disabled={uploadingAvatar} />
+          </label>
+        </div>
         <div>
           <p className="font-medium">{user.name}</p>
           <p className="text-sm text-muted-foreground">{user.email}</p>

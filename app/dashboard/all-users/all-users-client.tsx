@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
-import { Loader2, ShieldCheck, ShieldOff, UserCog } from "lucide-react";
+import { Loader2, ShieldCheck, ShieldOff, UserCog, Crown } from "lucide-react";
 import { apiGet, apiPatch, getApiErrorMessage } from "@/lib/api";
 import type { User, PaginationMeta } from "@/lib/types";
 import { Button } from "@/components/ui/button";
@@ -13,13 +13,14 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 type ActionDialog = {
   user: User;
-  action: "block" | "unblock" | "promote" | "demote";
+  action: "block" | "unblock" | "promote" | "demote" | "make-admin";
 };
 
 export function AllUsersClient() {
   const [users, setUsers] = useState<User[]>([]);
   const [meta, setMeta] = useState<PaginationMeta | null>(null);
   const [page, setPage] = useState(1);
+  const [statusFilter, setStatusFilter] = useState("");
   const [loading, setLoading] = useState(true);
   const [dialog, setDialog] = useState<ActionDialog | null>(null);
   const [acting, setActing] = useState(false);
@@ -27,7 +28,9 @@ export function AllUsersClient() {
   const fetchUsers = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await apiGet<User[]>(`/users?page=${page}&limit=10`);
+      const params = new URLSearchParams({ page: String(page), limit: "10" });
+      if (statusFilter) params.set("status", statusFilter);
+      const res = await apiGet<User[]>(`/users?${params}`);
       setUsers(res.data);
       setMeta(res.meta ?? null);
     } catch (err) {
@@ -35,7 +38,7 @@ export function AllUsersClient() {
     } finally {
       setLoading(false);
     }
-  }, [page]);
+  }, [page, statusFilter]);
 
   useEffect(() => { fetchUsers(); }, [fetchUsers]);
 
@@ -46,6 +49,8 @@ export function AllUsersClient() {
       const { user: u, action } = dialog;
       if (action === "block" || action === "unblock") {
         await apiPatch(`/users/${u.id}/status`, { status: action === "block" ? "blocked" : "active" });
+      } else if (action === "make-admin") {
+        await apiPatch(`/users/${u.id}/role`, { role: "admin" });
       } else {
         await apiPatch(`/users/${u.id}/role`, { role: action === "promote" ? "volunteer" : "donor" });
       }
@@ -67,12 +72,20 @@ export function AllUsersClient() {
       case "unblock": return `Unblock ${u.name}? They will regain full access.`;
       case "promote": return `Promote ${u.name} to Volunteer? They'll be able to manage donation requests.`;
       case "demote": return `Demote ${u.name} back to Donor?`;
+      case "make-admin": return `Make ${u.name} an Admin? They will have full platform access.`;
     }
   };
 
   return (
     <div className="space-y-6">
       <h1 className="text-2xl font-semibold tracking-tight">All Users</h1>
+
+      <div className="flex items-center gap-3">
+        <span className="text-sm text-muted-foreground">Filter:</span>
+        {["", "active", "blocked"].map((s) => (
+          <button key={s} onClick={() => { setStatusFilter(s); setPage(1); }} className={`rounded-full px-3 py-1 text-xs font-medium transition-colors ${statusFilter === s ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground hover:bg-muted/80"}`}>{s ? s.charAt(0).toUpperCase() + s.slice(1) : "All"}</button>
+        ))}
+      </div>
 
       {loading ? (
         <div className="flex justify-center py-12"><Loader2 className="size-8 animate-spin text-muted-foreground" /></div>
@@ -123,9 +136,15 @@ export function AllUsersClient() {
                               <Button variant="ghost" size="icon" onClick={() => setDialog({ user: u, action: "unblock" })} title="Unblock"><ShieldCheck className="size-4 text-green-600" /></Button>
                             )}
                             {u.role === "donor" ? (
-                              <Button variant="ghost" size="icon" onClick={() => setDialog({ user: u, action: "promote" })} title="Promote to Volunteer"><UserCog className="size-4" /></Button>
+                              <>
+                                <Button variant="ghost" size="icon" onClick={() => setDialog({ user: u, action: "promote" })} title="Promote to Volunteer"><UserCog className="size-4" /></Button>
+                                <Button variant="ghost" size="icon" onClick={() => setDialog({ user: u, action: "make-admin" })} title="Make Admin"><Crown className="size-4 text-amber-500" /></Button>
+                              </>
                             ) : u.role === "volunteer" ? (
-                              <Button variant="ghost" size="icon" onClick={() => setDialog({ user: u, action: "demote" })} title="Demote to Donor"><UserCog className="size-4 text-orange-500" /></Button>
+                              <>
+                                <Button variant="ghost" size="icon" onClick={() => setDialog({ user: u, action: "demote" })} title="Demote to Donor"><UserCog className="size-4 text-orange-500" /></Button>
+                                <Button variant="ghost" size="icon" onClick={() => setDialog({ user: u, action: "make-admin" })} title="Make Admin"><Crown className="size-4 text-amber-500" /></Button>
+                              </>
                             ) : null}
                           </>
                         )}

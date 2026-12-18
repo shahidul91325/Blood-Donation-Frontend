@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
-import { Droplet, Loader2 } from "lucide-react";
+import { Droplet, Loader2, Upload } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { getApiErrorMessage, getApiFieldErrors } from "@/lib/api";
 import { BLOOD_GROUPS } from "@/lib/types";
@@ -21,6 +21,8 @@ export default function RegisterPage() {
   const [loading, setLoading] = useState(false);
   const [district, setDistrict] = useState("");
   const [errors, setErrors] = useState<Record<string, string[]>>({});
+  const [avatarFile, setAvatarFile] = useState<File | null>(null);
+  const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
   const districts = locationData as District[];
   const upazilas = useMemo(() => districts.find((d) => d.name === district)?.upazilas ?? [], [district, districts]);
 
@@ -31,6 +33,17 @@ export default function RegisterPage() {
     setLoading(true);
 
     try {
+      let avatarUrl: string | undefined;
+      if (avatarFile) {
+        const imgbbKey = process.env.NEXT_PUBLIC_IMAGEBB_API_KEY;
+        if (imgbbKey) {
+          const imgForm = new FormData();
+          imgForm.append("image", avatarFile);
+          const imgRes = await fetch(`https://api.imgbb.com/1/upload?key=${imgbbKey}`, { method: "POST", body: imgForm });
+          const imgJson = await imgRes.json() as { success: boolean; data?: { url?: string } };
+          if (imgJson.success && imgJson.data?.url) avatarUrl = imgJson.data.url;
+        }
+      }
       await register({
         name: form.get("name") as string,
         email: form.get("email") as string,
@@ -39,6 +52,7 @@ export default function RegisterPage() {
         bloodGroup: form.get("bloodGroup") as string,
         district: form.get("district") as string,
         upazila: form.get("upazila") as string,
+        avatar: avatarUrl,
       });
       toast.success("Registration successful!");
       router.push("/dashboard");
@@ -76,6 +90,32 @@ export default function RegisterPage() {
               <Label htmlFor="email">Email</Label>
               <Input id="email" name="email" type="email" required placeholder="you@example.com" />
               {errors.email && <p className="text-xs text-destructive">{errors.email[0]}</p>}
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            <Label>Avatar (optional)</Label>
+            <div className="flex items-center gap-4">
+              {avatarPreview ? (
+                <img src={avatarPreview} alt="Preview" className="size-12 rounded-full border border-border object-cover" />
+              ) : (
+                <div className="flex size-12 items-center justify-center rounded-full border border-dashed border-border bg-muted">
+                  <Upload className="size-5 text-muted-foreground" />
+                </div>
+              )}
+              <div>
+                <label className="cursor-pointer text-sm font-medium text-primary hover:underline">
+                  {avatarPreview ? "Change photo" : "Upload a photo"}
+                  <input type="file" accept="image/*" className="sr-only" onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    if (file) {
+                      setAvatarFile(file);
+                      setAvatarPreview(URL.createObjectURL(file));
+                    }
+                  }} />
+                </label>
+                <p className="text-xs text-muted-foreground">JPG, PNG, GIF up to 5MB</p>
+              </div>
             </div>
           </div>
 

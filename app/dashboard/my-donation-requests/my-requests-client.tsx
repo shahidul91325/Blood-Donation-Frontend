@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
-import { Plus, Loader2, Trash2, Eye, XCircle } from "lucide-react";
+import { Plus, Loader2, Trash2, Eye, XCircle, Pencil, CheckCircle } from "lucide-react";
 import { apiGet, apiDelete, getApiErrorMessage, apiPatch } from "@/lib/api";
 import { formatStatus } from "@/lib/utils";
 import type { DonationRequest, PaginationMeta } from "@/lib/types";
@@ -70,6 +70,16 @@ export function MyRequestsClient() {
     }
   };
 
+  const handleDone = async (id: string) => {
+    try {
+      await apiPatch(`/donation-requests/${id}/status`, { status: "done" });
+      toast.success("Request marked as done");
+      fetchRequests();
+    } catch (err) {
+      toast.error(getApiErrorMessage(err));
+    }
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
@@ -115,11 +125,18 @@ export function MyRequestsClient() {
                     <TableCell><Badge variant="secondary" className={STATUS_COLORS[r.status] ?? ""}>{formatStatus(r.status)}</Badge></TableCell>
                     <TableCell className="text-right">
                       <div className="flex items-center justify-end gap-1">
-                        <Button variant="ghost" size="icon" render={<Link href={`/blood-donation-requests/${r.id}`} />}><Eye className="size-4" /></Button>
+                        <Button variant="ghost" size="icon" render={<Link href={`/blood-donation-requests/${r.id}`} />} title="View"><Eye className="size-4" /></Button>
                         {r.status === "pending" && (
                           <>
+                            <Button variant="ghost" size="icon" render={<Link href={`/dashboard/edit-donation-request/${r.id}`} />} title="Edit"><Pencil className="size-4" /></Button>
                             <Button variant="ghost" size="icon" onClick={() => handleCancel(r.id)} title="Cancel"><XCircle className="size-4 text-orange-500" /></Button>
                             <Button variant="ghost" size="icon" onClick={() => setDeleteTarget(r)} title="Delete"><Trash2 className="size-4 text-destructive" /></Button>
+                          </>
+                        )}
+                        {r.status === "inprogress" && (
+                          <>
+                            <Button variant="ghost" size="icon" onClick={() => handleDone(r.id)} title="Mark as Done"><CheckCircle className="size-4 text-green-600" /></Button>
+                            <Button variant="ghost" size="icon" onClick={() => handleCancel(r.id)} title="Cancel"><XCircle className="size-4 text-orange-500" /></Button>
                           </>
                         )}
                       </div>
