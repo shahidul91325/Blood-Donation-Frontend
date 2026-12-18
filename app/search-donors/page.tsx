@@ -7,6 +7,7 @@ import { apiGet, getApiErrorMessage } from "@/lib/api";
 import { BLOOD_GROUPS } from "@/lib/types";
 import type { User } from "@/lib/types";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Card, CardContent } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -83,7 +84,20 @@ export default function SearchDonorsPage() {
       </form>
 
       {loading ? (
-        <div className="flex justify-center py-16"><Loader2 className="size-10 animate-spin text-muted-foreground" /></div>
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {Array.from({ length: 6 }).map((_, i) => (
+            <Card key={i}>
+              <CardContent className="flex items-center gap-4 p-6">
+                <Skeleton className="size-14 rounded-full" />
+                <div className="flex-1 space-y-2">
+                  <Skeleton className="h-5 w-28" />
+                  <Skeleton className="h-5 w-14 rounded-full" />
+                  <Skeleton className="h-4 w-32" />
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
       ) : searched && donors.length === 0 ? (
         <div className="rounded-xl border border-dashed border-border p-16 text-center">
           <div className="mx-auto mb-4 flex size-14 items-center justify-center rounded-full bg-muted">
