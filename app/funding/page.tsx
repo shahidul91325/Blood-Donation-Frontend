@@ -1,0 +1,146 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import { toast } from "sonner";
+import { Loader2, Heart, DollarSign } from "lucide-react";
+import { useAuth } from "@/hooks/use-auth";
+import { apiGet, apiPost, getApiErrorMessage } from "@/lib/api";
+import type { Payment, PaginationMeta } from "@/lib/types";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { SiteHeader } from "@/components/site-header";
+import { SiteFooter } from "@/components/site-footer";
+
+export default function FundingPage() {
+  const { user } = useAuth();
+  const [payments, setPayments] = useState<Payment[]>([]);
+  const [meta, setMeta] = useState<PaginationMeta | null>(null);
+  const [totalFunding, setTotalFunding] = useState(0);
+  const [page, setPage] = useState(1);
+  const [loading, setLoading] = useState(true);
+  const [showCheckout, setShowCheckout] = useState(false);
+  const [amount, setAmount] = useState("");
+  const [checkoutLoading, setCheckoutLoading] = useState(false);
+
+  const fetchPayments = useCallback(async () => {
+    setLoading(true);
+    try {
+      const [paymentsRes, totalRes] = await Promise.all([
+        apiGet<Payment[]>(`/payments?page=${page}&limit=10`),
+        apiGet<{ total: number }>("/payments/total"),
+      ]);
+      setPayments(paymentsRes.data);
+      setMeta(paymentsRes.meta ?? null);
+      setTotalFunding(totalRes.data.total);
+    } catch (err) {
+      toast.error(getApiErrorMessage(err));
+    } finally {
+      setLoading(false);
+    }
+  }, [page]);
+
+  useEffect(() => { fetchPayments(); }, [fetchPayments]);
+
+  const handleCheckout = async () => {
+    const numAmount = Number(amount);
+    if (!numAmount || numAmount < 1) { toast.error("Enter a valid amount (minimum $1)"); return; }
+    setCheckoutLoading(true);
+    try {
+      const res = await apiPost<{ url: string }>("/payments/checkout", { amount: numAmount });
+      window.location.href = res.url;
+    } catch (err) {
+      toast.error(getApiErrorMessage(err));
+      setCheckoutLoading(false);
+    }
+  };
+
+  return (
+    <>
+      <SiteHeader />
+      <main className="flex-1">
+        <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6">
+          <div className="mb-8 text-center">
+            <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Fund Blood Donation</h1>
+            <p className="mt-2 text-muted-foreground">Support blood donation campaigns with your contribution.</p>
+          </div>
+
+          <div className="mb-8 grid gap-4 sm:grid-cols-2">
+            <Card>
+              <CardHeader className="flex flex-row items-center justify-between pb-2">
+                <CardTitle className="text-sm font-medium text-muted-foreground">Total Funding Raised</CardTitle>
+                <DollarSign className="size-5 text-muted-foreground" />
+              </CardHeader>
+              <CardContent><p className="text-3xl font-bold">${totalFunding.toLocaleString()}</p></CardContent>
+            </Card>
+            {user && (
+              <Card className="flex items-center justify-center">
+                <CardContent className="p-6">
+                  <Button size="lg" onClick={() => setShowCheckout(true)}><Heart className="mr-2 size-5" />Contribute Now</Button>
+                </CardContent>
+              </Card>
+            )}
+          </div>
+
+          {loading ? (
+            <div className="flex justify-center py-12"><Loader2 className="size-8 animate-spin text-muted-foreground" /></div>
+          ) : payments.length === 0 ? (
+            <p className="py-12 text-center text-muted-foreground">No contributions yet. Be the first!</p>
+          ) : (
+            <>
+              <div className="rounded-xl border border-border">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Donor</TableHead>
+                      <TableHead>Amount</TableHead>
+                      <TableHead>Date</TableHead>
+                      <TableHead>Status</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {payments.map((p) => (
+                      <TableRow key={p.id}>
+                        <TableCell className="font-medium">{p.userName ?? "Anonymous"}</TableCell>
+                        <TableCell>${p.amount.toLocaleString()}</TableCell>
+                        <TableCell>{new Date(p.createdAt).toLocaleDateString()}</TableCell>
+                        <TableCell className="capitalize">{p.status}</TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
+
+              {meta && meta.pages > 1 && (
+                <div className="mt-6 flex items-center justify-center gap-2">
+                  <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => setPage(page - 1)}>Previous</Button>
+                  <span className="text-sm text-muted-foreground">Page {meta.page} of {meta.pages}</span>
+                  <Button variant="outline" size="sm" disabled={page >= meta.pages} onClick={() => setPage(page + 1)}>Next</Button>
+                </div>
+              )}
+            </>
+          )}
+        </div>
+      </main>
+      <SiteFooter />
+
+      <Dialog open={showCheckout} onOpenChange={setShowCheckout}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Make a Contribution</DialogTitle>
+            <DialogDescription>Enter the amount you&apos;d like to donate. You&apos;ll be redirected to Stripe for secure payment.</DialogDescription>
+          </DialogHeader>
+          <div className="py-4">
+            <Input type="number" min={1} placeholder="Amount in USD" value={amount} onChange={(e) => setAmount(e.target.value)} />
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setShowCheckout(false)}>Cancel</Button>
+            <Button onClick={handleCheckout} disabled={checkoutLoading}>{checkoutLoading && <Loader2 className="mr-1 size-4 animate-spin" />}Proceed to Payment</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+}
