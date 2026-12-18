@@ -137,8 +137,12 @@ export function DonationRequestDetail({ id }: { id: string }) {
                   </div>
                 )}
 
-                {user && request.status === "pending" && (
+                {user && request.status === "pending" && user.id !== request.requesterId && (
                   <Button size="lg" className="w-full" onClick={() => setShowDonate(true)}><HeartHandshake className="mr-2 size-5" />Donate Blood</Button>
+                )}
+
+                {user && request.status === "pending" && user.id === request.requesterId && (
+                  <p className="text-center text-sm text-muted-foreground">This is your own request. You cannot donate to it.</p>
                 )}
 
                 {!user && request.status === "pending" && (

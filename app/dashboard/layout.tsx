@@ -38,6 +38,8 @@ const volunteerLinks = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "/dashboard/profile", label: "Profile", icon: User },
   { href: "/dashboard/all-blood-donation-request", label: "All Requests", icon: ClipboardList },
+  { href: "/dashboard/create-donation-request", label: "Create Request", icon: PlusCircle },
+  { href: "/dashboard/my-donation-requests", label: "My Requests", icon: FileText },
 ];
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
