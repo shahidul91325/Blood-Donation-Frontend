@@ -9,6 +9,7 @@ import { formatStatus } from "@/lib/utils";
 import type { DonationRequest, PaginationMeta } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Card, CardContent } from "@/components/ui/card";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
@@ -45,7 +46,18 @@ export default function BloodDonationRequestsPage() {
           </div>
 
           {loading ? (
-            <div className="flex justify-center py-16"><Loader2 className="size-10 animate-spin text-muted-foreground" /></div>
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {Array.from({ length: 6 }).map((_, i) => (
+                <Card key={i} className="overflow-hidden">
+                  <CardContent className="space-y-4 p-6">
+                    <div className="flex items-center justify-between"><Skeleton className="h-8 w-16 rounded-full" /><Skeleton className="h-5 w-14 rounded-full" /></div>
+                    <Skeleton className="h-5 w-32" />
+                    <div className="space-y-2"><Skeleton className="h-4 w-full" /><Skeleton className="h-4 w-3/4" /><Skeleton className="h-4 w-1/2" /></div>
+                    <Skeleton className="h-10 w-full rounded-md" />
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
           ) : requests.length === 0 ? (
             <div className="rounded-xl border border-dashed border-border p-16 text-center">
               <div className="mx-auto mb-4 flex size-14 items-center justify-center rounded-full bg-primary/10">
