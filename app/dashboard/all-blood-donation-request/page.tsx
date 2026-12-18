@@ -5,6 +5,7 @@ import Link from "next/link";
 import { toast } from "sonner";
 import { Loader2, Eye } from "lucide-react";
 import { apiGet, apiPatch, getApiErrorMessage } from "@/lib/api";
+import { formatStatus } from "@/lib/utils";
 import type { DonationRequest, PaginationMeta } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -68,14 +69,16 @@ export default function AllBloodDonationRequestPage() {
       <div className="flex items-center gap-3">
         <span className="text-sm text-muted-foreground">Filter:</span>
         {["", "pending", "inprogress", "done", "canceled"].map((s) => (
-          <button key={s} onClick={() => { setStatus(s); setPage(1); }} className={`rounded-full px-3 py-1 text-xs font-medium transition-colors ${status === s ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground hover:bg-muted/80"}`}>{s || "All"}</button>
+          <button key={s} onClick={() => { setStatus(s); setPage(1); }} className={`rounded-full px-3 py-1 text-xs font-medium transition-colors ${status === s ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground hover:bg-muted/80"}`}>{s ? formatStatus(s) : "All"}</button>
         ))}
       </div>
 
       {loading ? (
         <div className="flex justify-center py-12"><Loader2 className="size-8 animate-spin text-muted-foreground" /></div>
       ) : requests.length === 0 ? (
-        <p className="py-12 text-center text-muted-foreground">No donation requests found.</p>
+        <div className="rounded-xl border border-dashed border-border p-12 text-center">
+          <p className="text-muted-foreground">No donation requests found.</p>
+        </div>
       ) : (
         <>
           <div className="rounded-xl border border-border">
@@ -99,7 +102,7 @@ export default function AllBloodDonationRequestPage() {
                     <TableCell>{r.hospitalName}</TableCell>
                     <TableCell>{r.recipientUpazila}, {r.recipientDistrict}</TableCell>
                     <TableCell>{r.donationDate}</TableCell>
-                    <TableCell><Badge variant="secondary" className={STATUS_COLORS[r.status] ?? ""}>{r.status}</Badge></TableCell>
+                    <TableCell><Badge variant="secondary" className={STATUS_COLORS[r.status] ?? ""}>{formatStatus(r.status)}</Badge></TableCell>
                     <TableCell className="text-right">
                       <div className="flex items-center justify-end gap-1">
                         <Button variant="ghost" size="icon" render={<Link href={`/blood-donation-requests/${r.id}`} />}><Eye className="size-4" /></Button>

@@ -43,7 +43,7 @@ export function Chatbot() {
       </button>
 
       {open && (
-        <div className="fixed bottom-24 right-6 z-50 flex h-[480px] w-[360px] flex-col overflow-hidden rounded-2xl border border-border bg-background shadow-2xl">
+        <div className="fixed bottom-24 right-4 left-4 z-50 flex h-[480px] max-w-[360px] flex-col overflow-hidden rounded-2xl border border-border bg-background shadow-2xl sm:left-auto sm:right-6">
           <div className="flex items-center gap-2 border-b border-border bg-primary/5 px-4 py-3">
             <Bot className="size-5 text-primary" />
             <span className="font-semibold">Blood Donation Assistant</span>

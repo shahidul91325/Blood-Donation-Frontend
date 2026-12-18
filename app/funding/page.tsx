@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { Loader2, Heart, DollarSign } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { apiGet, apiPost, getApiErrorMessage } from "@/lib/api";
+import { formatCurrency } from "@/lib/utils";
 import type { Payment, PaginationMeta } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -46,7 +47,7 @@ export default function FundingPage() {
 
   const handleCheckout = async () => {
     const numAmount = Number(amount);
-    if (!numAmount || numAmount < 1) { toast.error("Enter a valid amount (minimum $1)"); return; }
+    if (!numAmount || numAmount < 1) { toast.error("Enter a valid amount (minimum ৳1)"); return; }
     setCheckoutLoading(true);
     try {
       const res = await apiPost<{ url: string }>("/payments/checkout", { amount: numAmount });
@@ -73,15 +74,21 @@ export default function FundingPage() {
                 <CardTitle className="text-sm font-medium text-muted-foreground">Total Funding Raised</CardTitle>
                 <DollarSign className="size-5 text-muted-foreground" />
               </CardHeader>
-              <CardContent><p className="text-3xl font-bold">${totalFunding.toLocaleString()}</p></CardContent>
+              <CardContent><p className="text-3xl font-bold">{formatCurrency(totalFunding)}</p></CardContent>
             </Card>
-            {user && (
-              <Card className="flex items-center justify-center">
-                <CardContent className="p-6">
-                  <Button size="lg" onClick={() => setShowCheckout(true)}><Heart className="mr-2 size-5" />Contribute Now</Button>
-                </CardContent>
-              </Card>
-            )}
+            <Card className={user ? "" : "sm:col-span-2"}>
+              <CardHeader className="flex flex-row items-center justify-between pb-2">
+                <CardTitle className="text-sm font-medium text-muted-foreground">Support the Cause</CardTitle>
+                <Heart className="size-5 text-primary" />
+              </CardHeader>
+              <CardContent>
+                {user ? (
+                  <Button size="lg" className="w-full" onClick={() => setShowCheckout(true)}><Heart className="mr-2 size-5" />Contribute Now</Button>
+                ) : (
+                  <p className="text-sm text-muted-foreground">Please <a href="/login" className="font-medium text-primary hover:underline">log in</a> to make a contribution.</p>
+                )}
+              </CardContent>
+            </Card>
           </div>
 
           {loading ? (
@@ -104,7 +111,7 @@ export default function FundingPage() {
                     {payments.map((p) => (
                       <TableRow key={p.id}>
                         <TableCell className="font-medium">{p.userName ?? "Anonymous"}</TableCell>
-                        <TableCell>${p.amount.toLocaleString()}</TableCell>
+                        <TableCell>{formatCurrency(p.amount)}</TableCell>
                         <TableCell>{new Date(p.createdAt).toLocaleDateString()}</TableCell>
                         <TableCell className="capitalize">{p.status}</TableCell>
                       </TableRow>
@@ -133,7 +140,7 @@ export default function FundingPage() {
             <DialogDescription>Enter the amount you&apos;d like to donate. You&apos;ll be redirected to Stripe for secure payment.</DialogDescription>
           </DialogHeader>
           <div className="py-4">
-            <Input type="number" min={1} placeholder="Amount in USD" value={amount} onChange={(e) => setAmount(e.target.value)} />
+            <Input type="number" min={1} placeholder="Amount in BDT (৳)" value={amount} onChange={(e) => setAmount(e.target.value)} />
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setShowCheckout(false)}>Cancel</Button>

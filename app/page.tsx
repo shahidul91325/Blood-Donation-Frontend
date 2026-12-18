@@ -62,7 +62,8 @@ export default function Home() {
 
       <main className="flex-1">
         {/* Hero */}
-        <section id="home" className="px-4 pt-16 pb-20 sm:px-6 md:pt-24 md:pb-28 lg:px-8">
+        <section id="home" className="relative overflow-hidden px-4 pt-20 pb-24 sm:px-6 md:pt-28 md:pb-32 lg:px-8">
+          <div className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-b from-primary/5 via-transparent to-transparent" aria-hidden="true" />
           <div className="mx-auto flex max-w-6xl flex-col items-center gap-6 text-center">
             <span className="inline-flex items-center gap-2 rounded-full border border-border bg-muted px-3 py-1 text-xs font-medium text-muted-foreground">
               <span className="size-1.5 rounded-full bg-primary" aria-hidden="true" />
@@ -107,7 +108,7 @@ export default function Home() {
               {steps.map((step, index) => {
                 const Icon = step.icon;
                 return (
-                  <div key={step.title} className="flex flex-col gap-4 rounded-xl border border-border bg-card p-6">
+                  <div key={step.title} className="flex flex-col gap-4 rounded-xl border border-border bg-card p-6 transition-shadow hover:shadow-md">
                     <div className="flex items-center justify-between">
                       <span className="flex size-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
                         <Icon className="size-5" aria-hidden="true" />

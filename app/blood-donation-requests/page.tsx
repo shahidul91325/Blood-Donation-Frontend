@@ -5,6 +5,7 @@ import Link from "next/link";
 import { toast } from "sonner";
 import { Loader2, Droplets, MapPin, Calendar, Building2 } from "lucide-react";
 import { apiGet, getApiErrorMessage } from "@/lib/api";
+import { formatStatus } from "@/lib/utils";
 import type { DonationRequest, PaginationMeta } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -46,23 +47,30 @@ export default function BloodDonationRequestsPage() {
           {loading ? (
             <div className="flex justify-center py-16"><Loader2 className="size-10 animate-spin text-muted-foreground" /></div>
           ) : requests.length === 0 ? (
-            <p className="py-16 text-center text-muted-foreground">No pending donation requests at the moment.</p>
+            <div className="rounded-xl border border-dashed border-border p-16 text-center">
+              <div className="mx-auto mb-4 flex size-14 items-center justify-center rounded-full bg-primary/10">
+                <Droplets className="size-7 text-primary" />
+              </div>
+              <p className="text-lg font-medium">No pending requests</p>
+              <p className="mt-1 text-sm text-muted-foreground">There are no active donation requests at the moment. Check back later.</p>
+            </div>
           ) : (
             <>
               <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                 {requests.map((r) => (
-                  <Card key={r.id} className="group transition-shadow hover:shadow-lg">
+                  <Card key={r.id} className="group overflow-hidden transition-all hover:shadow-lg hover:-translate-y-0.5">
                     <CardContent className="space-y-4 p-6">
                       <div className="flex items-center justify-between">
                         <Badge className="bg-primary/10 text-primary text-lg font-bold px-3 py-1"><Droplets className="mr-1 size-4" />{r.bloodGroup}</Badge>
-                        <Badge variant="secondary" className="bg-yellow-500/15 text-yellow-700 dark:text-yellow-400">{r.status}</Badge>
+                        <Badge variant="secondary" className="bg-yellow-500/15 text-yellow-700 dark:text-yellow-400">{formatStatus(r.status)}</Badge>
                       </div>
+                      <p className="font-semibold">For: {r.recipientName}</p>
                       <div className="space-y-2 text-sm text-muted-foreground">
-                        <div className="flex items-center gap-2"><Building2 className="size-4" /><span>{r.hospitalName}</span></div>
-                        <div className="flex items-center gap-2"><MapPin className="size-4" /><span>{r.recipientUpazila}, {r.recipientDistrict}</span></div>
-                        <div className="flex items-center gap-2"><Calendar className="size-4" /><span>Needed by {r.donationDate}</span></div>
+                        <div className="flex items-center gap-2"><Building2 className="size-4 shrink-0" /><span className="truncate">{r.hospitalName}</span></div>
+                        <div className="flex items-center gap-2"><MapPin className="size-4 shrink-0" /><span>{r.recipientUpazila}, {r.recipientDistrict}</span></div>
+                        <div className="flex items-center gap-2"><Calendar className="size-4 shrink-0" /><span>Needed by {r.donationDate}</span></div>
                       </div>
-                      {r.requestMessage && <p className="line-clamp-2 text-sm">{r.requestMessage}</p>}
+                      {r.requestMessage && <p className="line-clamp-2 text-sm text-muted-foreground">{r.requestMessage}</p>}
                       <Button className="w-full" render={<Link href={`/blood-donation-requests/${r.id}`} />}>View Details</Button>
                     </CardContent>
                   </Card>

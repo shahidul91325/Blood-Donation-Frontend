@@ -85,17 +85,23 @@ export default function SearchDonorsPage() {
       {loading ? (
         <div className="flex justify-center py-16"><Loader2 className="size-10 animate-spin text-muted-foreground" /></div>
       ) : searched && donors.length === 0 ? (
-        <p className="py-16 text-center text-muted-foreground">No donors found matching your criteria.</p>
+        <div className="rounded-xl border border-dashed border-border p-16 text-center">
+          <div className="mx-auto mb-4 flex size-14 items-center justify-center rounded-full bg-muted">
+            <Search className="size-7 text-muted-foreground" />
+          </div>
+          <p className="text-lg font-medium">No donors found</p>
+          <p className="mt-1 text-sm text-muted-foreground">Try a different blood group or location.</p>
+        </div>
       ) : donors.length > 0 ? (
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {donors.map((d) => (
-            <Card key={d.id} className="transition-shadow hover:shadow-lg">
+            <Card key={d.id} className="transition-all hover:shadow-lg hover:-translate-y-0.5">
               <CardContent className="flex items-center gap-4 p-6">
-                <Avatar className="size-14">
+                <Avatar className="size-14 ring-2 ring-primary/10">
                   <AvatarImage src={d.avatar ?? undefined} alt={d.name} />
-                  <AvatarFallback className="text-lg">{d.name.charAt(0).toUpperCase()}</AvatarFallback>
+                  <AvatarFallback className="bg-primary/10 text-lg font-semibold text-primary">{d.name.charAt(0).toUpperCase()}</AvatarFallback>
                 </Avatar>
-                <div className="flex-1 space-y-1">
+                <div className="flex-1 space-y-1.5">
                   <p className="font-semibold">{d.name}</p>
                   <div className="flex items-center gap-2">
                     <Badge className="bg-primary/10 text-primary"><Droplets className="mr-1 size-3" />{d.bloodGroup}</Badge>

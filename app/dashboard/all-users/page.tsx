@@ -77,7 +77,9 @@ export default function AllUsersPage() {
       {loading ? (
         <div className="flex justify-center py-12"><Loader2 className="size-8 animate-spin text-muted-foreground" /></div>
       ) : users.length === 0 ? (
-        <p className="py-12 text-center text-muted-foreground">No users found.</p>
+        <div className="rounded-xl border border-dashed border-border p-12 text-center">
+          <p className="text-muted-foreground">No users found.</p>
+        </div>
       ) : (
         <>
           <div className="rounded-xl border border-border">

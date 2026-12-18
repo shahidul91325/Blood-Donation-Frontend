@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Loader2, Droplets, MapPin, Calendar, Building2, Clock, ArrowLeft, HeartHandshake } from "lucide-react";
 import { apiGet, apiPatch, getApiErrorMessage } from "@/lib/api";
+import { formatStatus } from "@/lib/utils";
 import { useAuth } from "@/hooks/use-auth";
 import type { DonationRequest } from "@/lib/types";
 import { Button } from "@/components/ui/button";
@@ -74,7 +75,7 @@ export function DonationRequestDetail({ id }: { id: string }) {
               <CardHeader>
                 <div className="flex items-center justify-between">
                   <CardTitle className="flex items-center gap-2 text-2xl"><Droplets className="size-6 text-primary" />{request.bloodGroup} Blood Needed</CardTitle>
-                  <Badge variant="secondary" className={STATUS_COLORS[request.status] ?? ""}>{request.status}</Badge>
+                  <Badge variant="secondary" className={STATUS_COLORS[request.status] ?? ""}>{formatStatus(request.status)}</Badge>
                 </div>
               </CardHeader>
               <CardContent className="space-y-6">
