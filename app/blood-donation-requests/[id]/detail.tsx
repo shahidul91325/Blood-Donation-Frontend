@@ -129,7 +129,7 @@ export function DonationRequestDetail({ id }: { id: string }) {
                   <p>Requested by: <span className="font-medium text-foreground">{request.requesterName}</span></p>
                 </div>
 
-                {request.status === "inprogress" && request.donorName && (
+                {(request.status === "inprogress" || request.status === "done") && request.donorName && (
                   <div className="rounded-lg border border-green-200 bg-green-500/5 p-4 dark:border-green-800">
                     <p className="mb-1 text-xs text-muted-foreground">Donor</p>
                     <p className="font-medium">{request.donorName}</p>
@@ -155,8 +155,21 @@ export function DonationRequestDetail({ id }: { id: string }) {
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Confirm Donation</DialogTitle>
-            <DialogDescription>You are volunteering to donate <strong>{request?.bloodGroup}</strong> blood at <strong>{request?.hospitalName}</strong>. The request status will change to &ldquo;In Progress&rdquo;.</DialogDescription>
+            <DialogDescription>You are volunteering to donate <strong>{request?.bloodGroup}</strong> blood at <strong>{request?.hospitalName}</strong>.</DialogDescription>
           </DialogHeader>
+          {user && (
+            <div className="space-y-3 rounded-lg border border-border bg-muted/30 p-4">
+              <div>
+                <p className="text-xs text-muted-foreground">Your Name</p>
+                <p className="font-medium">{user.name}</p>
+              </div>
+              <div>
+                <p className="text-xs text-muted-foreground">Your Email</p>
+                <p className="font-medium">{user.email}</p>
+              </div>
+            </div>
+          )}
+          <p className="text-sm text-muted-foreground">The request status will change to &ldquo;In Progress&rdquo; and your contact info will be shared with the requester.</p>
           <DialogFooter>
             <Button variant="outline" onClick={() => setShowDonate(false)}>Cancel</Button>
             <Button onClick={handleDonate} disabled={donating}>{donating && <Loader2 className="mr-1 size-4 animate-spin" />}Confirm Donation</Button>
