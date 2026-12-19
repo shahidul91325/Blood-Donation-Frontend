@@ -24,13 +24,18 @@ const STATUS_COLORS: Record<string, string> = {
 
 export function DonationRequestDetail({ id }: { id: string }) {
   const router = useRouter();
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const [request, setRequest] = useState<DonationRequest | null>(null);
   const [loading, setLoading] = useState(true);
   const [showDonate, setShowDonate] = useState(false);
   const [donating, setDonating] = useState(false);
 
   useEffect(() => {
+    if (authLoading) return;
+    if (!user) {
+      router.replace(`/login?redirect=/blood-donation-requests/${id}`);
+      return;
+    }
     const fetchRequest = async () => {
       try {
         const res = await apiGet<DonationRequest>(`/donation-requests/${id}`);
@@ -42,7 +47,7 @@ export function DonationRequestDetail({ id }: { id: string }) {
       }
     };
     fetchRequest();
-  }, [id]);
+  }, [id, user, authLoading, router]);
 
   const handleDonate = async () => {
     setDonating(true);
@@ -151,16 +156,6 @@ export function DonationRequestDetail({ id }: { id: string }) {
                   </div>
                 )}
 
-                {!user && request.status === "pending" && (
-                  <div className="rounded-lg border border-primary/20 bg-primary/5 p-5 text-center">
-                    <HeartHandshake className="mx-auto mb-2 size-8 text-primary" />
-                    <p className="font-medium text-foreground">Want to help save a life?</p>
-                    <p className="mt-1 text-sm text-muted-foreground">
-                      Sign in to your account to volunteer as a blood donor for this request. Your one donation can make a difference.
-                    </p>
-                    <Button className="mt-3" onClick={() => router.push(`/login?redirect=/blood-donation-requests/${id}`)}>Sign In to Donate</Button>
-                  </div>
-                )}
               </CardContent>
             </Card>
           </div>

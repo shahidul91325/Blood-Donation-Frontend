@@ -55,6 +55,7 @@ export interface DashboardStats {
   totalUsers: number;
   totalDonationRequests: number;
   totalFunding: number;
+  statusCounts?: Record<string, number>;
 }
 
 export interface ApiResponse<T> {

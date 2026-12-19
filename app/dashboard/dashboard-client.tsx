@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Users, DollarSign, FileText, Eye, Trash2, PlusCircle, Droplets } from "lucide-react";
+import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip, Legend } from "recharts";
+import { motion } from "framer-motion";
 import { useAuth } from "@/hooks/use-auth";
 import { apiGet, apiDelete, getApiErrorMessage } from "@/lib/api";
 import { formatStatus, formatCurrency } from "@/lib/utils";
@@ -51,10 +53,10 @@ function AdminVolunteerHome() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {statCards.map((card) => {
+        {statCards.map((card, i) => {
           const Icon = card.icon;
           return (
-            <div key={card.label} className="rounded-xl border border-border bg-card p-6 transition-shadow hover:shadow-md">
+            <motion.div key={card.label} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35, delay: i * 0.08 }} className="rounded-xl border border-border bg-card p-6 transition-shadow hover:shadow-md">
               <div className="flex items-center justify-between">
                 <span className="text-sm font-medium text-muted-foreground">{card.label}</span>
                 <span className={`flex size-10 items-center justify-center rounded-lg ${card.bg}`}>
@@ -62,10 +64,44 @@ function AdminVolunteerHome() {
                 </span>
               </div>
               <p className="mt-3 text-3xl font-bold tracking-tight">{card.value}</p>
-            </div>
+            </motion.div>
           );
         })}
       </div>
+
+      {stats?.statusCounts && (
+        <div className="rounded-xl border border-border bg-card p-6">
+          <h2 className="mb-4 text-lg font-medium">Donation Requests by Status</h2>
+          <div className="h-[300px]">
+            <ResponsiveContainer width="100%" height="100%">
+              <PieChart>
+                <Pie
+                  data={[
+                    { name: "Pending", value: stats.statusCounts.pending ?? 0 },
+                    { name: "In Progress", value: stats.statusCounts.inprogress ?? 0 },
+                    { name: "Done", value: stats.statusCounts.done ?? 0 },
+                    { name: "Canceled", value: stats.statusCounts.canceled ?? 0 },
+                  ].filter((d) => d.value > 0)}
+                  cx="50%"
+                  cy="50%"
+                  innerRadius={60}
+                  outerRadius={100}
+                  paddingAngle={4}
+                  dataKey="value"
+                  label={({ name, value }) => `${name}: ${value}`}
+                >
+                  <Cell fill="var(--color-chart-4)" />
+                  <Cell fill="var(--color-chart-1)" />
+                  <Cell fill="var(--color-chart-2)" />
+                  <Cell fill="var(--color-chart-5)" />
+                </Pie>
+                <Tooltip contentStyle={{ borderRadius: "8px", border: "1px solid var(--color-border)", background: "var(--color-card)" }} />
+                <Legend />
+              </PieChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
-import { Loader2, ShieldCheck, ShieldOff, UserCog, Crown } from "lucide-react";
+import { Loader2, ShieldCheck, ShieldOff, UserCog, Crown, MoreVertical } from "lucide-react";
 import { apiGet, apiPatch, getApiErrorMessage } from "@/lib/api";
 import type { User, PaginationMeta } from "@/lib/types";
 import { Button } from "@/components/ui/button";
@@ -10,6 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 type ActionDialog = {
@@ -148,28 +149,41 @@ export function AllUsersClient() {
                     <TableCell><Badge variant="outline" className="capitalize">{u.role}</Badge></TableCell>
                     <TableCell><Badge variant="secondary" className={u.status === "active" ? "bg-green-500/15 text-green-700 dark:text-green-400" : "bg-red-500/15 text-red-700 dark:text-red-400"}>{u.status}</Badge></TableCell>
                     <TableCell className="text-right">
-                      <div className="flex items-center justify-end gap-1">
-                        {u.role !== "admin" && (
-                          <>
+                      {u.role !== "admin" ? (
+                        <DropdownMenu>
+                          <DropdownMenuTrigger className="inline-flex size-8 items-center justify-center rounded-md text-sm font-medium transition-colors hover:bg-muted">
+                            <MoreVertical className="size-4" />
+                          </DropdownMenuTrigger>
+
+                          <DropdownMenuContent align="end">
                             {u.status === "active" ? (
-                              <Button variant="ghost" size="icon" onClick={() => setDialog({ user: u, action: "block" })} title="Block"><ShieldOff className="size-4 text-destructive" /></Button>
+                              <DropdownMenuItem onClick={() => setDialog({ user: u, action: "block" })} className="text-destructive">
+                                <ShieldOff className="mr-2 size-4" />Block User
+                              </DropdownMenuItem>
                             ) : (
-                              <Button variant="ghost" size="icon" onClick={() => setDialog({ user: u, action: "unblock" })} title="Unblock"><ShieldCheck className="size-4 text-green-600" /></Button>
+                              <DropdownMenuItem onClick={() => setDialog({ user: u, action: "unblock" })}>
+                                <ShieldCheck className="mr-2 size-4 text-green-600" />Unblock User
+                              </DropdownMenuItem>
                             )}
-                            {u.role === "donor" ? (
-                              <>
-                                <Button variant="ghost" size="icon" onClick={() => setDialog({ user: u, action: "promote" })} title="Promote to Volunteer"><UserCog className="size-4" /></Button>
-                                <Button variant="ghost" size="icon" onClick={() => setDialog({ user: u, action: "make-admin" })} title="Make Admin"><Crown className="size-4 text-amber-500" /></Button>
-                              </>
-                            ) : u.role === "volunteer" ? (
-                              <>
-                                <Button variant="ghost" size="icon" onClick={() => setDialog({ user: u, action: "demote" })} title="Demote to Donor"><UserCog className="size-4 text-orange-500" /></Button>
-                                <Button variant="ghost" size="icon" onClick={() => setDialog({ user: u, action: "make-admin" })} title="Make Admin"><Crown className="size-4 text-amber-500" /></Button>
-                              </>
-                            ) : null}
-                          </>
-                        )}
-                      </div>
+                            <DropdownMenuSeparator />
+                            {u.role === "donor" && (
+                              <DropdownMenuItem onClick={() => setDialog({ user: u, action: "promote" })}>
+                                <UserCog className="mr-2 size-4" />Make Volunteer
+                              </DropdownMenuItem>
+                            )}
+                            {u.role === "volunteer" && (
+                              <DropdownMenuItem onClick={() => setDialog({ user: u, action: "demote" })}>
+                                <UserCog className="mr-2 size-4 text-orange-500" />Demote to Donor
+                              </DropdownMenuItem>
+                            )}
+                            <DropdownMenuItem onClick={() => setDialog({ user: u, action: "make-admin" })}>
+                              <Crown className="mr-2 size-4 text-amber-500" />Make Admin
+                            </DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      ) : (
+                        <span className="text-xs text-muted-foreground">-</span>
+                      )}
                     </TableCell>
                   </TableRow>
                 ))}
