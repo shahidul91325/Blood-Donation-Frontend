@@ -9,6 +9,27 @@ export const api = axios.create({
   headers: { "Content-Type": "application/json" },
 });
 
+let onSessionExpired: (() => void) | null = null;
+
+export function setSessionExpiredHandler(handler: () => void) {
+  onSessionExpired = handler;
+}
+
+api.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    if (
+      axios.isAxiosError(error) &&
+      error.response?.status === 401 &&
+      !error.config?.url?.includes("/auth/me") &&
+      !error.config?.url?.includes("/auth/login")
+    ) {
+      onSessionExpired?.();
+    }
+    return Promise.reject(error);
+  },
+);
+
 export async function apiGet<T>(url: string, params?: Record<string, unknown>): Promise<{ data: T; meta?: PaginationMeta }> {
   const res = await api.get<ApiResponse<T>>(url, { params });
   return { data: res.data.data, meta: res.data.meta };

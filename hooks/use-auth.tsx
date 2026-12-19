@@ -1,7 +1,7 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
-import { api, apiGet, apiPost } from "@/lib/api";
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { api, apiGet, apiPost, setSessionExpiredHandler } from "@/lib/api";
 import type { User } from "@/lib/types";
 
 interface AuthContextType {
@@ -39,9 +39,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
+  const sessionExpiredRef = useRef(false);
+
   useEffect(() => {
     refreshUser().finally(() => setLoading(false));
   }, [refreshUser]);
+
+  useEffect(() => {
+    setSessionExpiredHandler(() => {
+      if (sessionExpiredRef.current) return;
+      sessionExpiredRef.current = true;
+      setUser(null);
+      const path = window.location.pathname;
+      if (path.startsWith("/dashboard")) {
+        window.location.href = `/login?redirect=${encodeURIComponent(path)}&expired=1`;
+      }
+      setTimeout(() => { sessionExpiredRef.current = false; }, 2000);
+    });
+  }, []);
 
   const login = async (email: string, password: string) => {
     const result = await apiPost<{ token: string; user: User }>("/auth/login", { email, password });

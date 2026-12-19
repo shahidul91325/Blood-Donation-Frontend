@@ -145,8 +145,21 @@ export function DonationRequestDetail({ id }: { id: string }) {
                   <p className="text-center text-sm text-muted-foreground">This is your own request. You cannot donate to it.</p>
                 )}
 
+                {user && (request.status === "inprogress" || request.status === "done") && request.donorId === user.id && (
+                  <div className="rounded-lg border border-primary/30 bg-primary/5 p-4 text-center">
+                    <p className="font-medium text-primary">You have already volunteered to donate for this request.</p>
+                  </div>
+                )}
+
                 {!user && request.status === "pending" && (
-                  <p className="text-center text-sm text-muted-foreground">Please <Button variant="link" className="p-0" onClick={() => router.push("/login")}>log in</Button> to volunteer as a donor.</p>
+                  <div className="rounded-lg border border-primary/20 bg-primary/5 p-5 text-center">
+                    <HeartHandshake className="mx-auto mb-2 size-8 text-primary" />
+                    <p className="font-medium text-foreground">Want to help save a life?</p>
+                    <p className="mt-1 text-sm text-muted-foreground">
+                      Sign in to your account to volunteer as a blood donor for this request. Your one donation can make a difference.
+                    </p>
+                    <Button className="mt-3" onClick={() => router.push(`/login?redirect=/blood-donation-requests/${id}`)}>Sign In to Donate</Button>
+                  </div>
                 )}
               </CardContent>
             </Card>

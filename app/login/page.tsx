@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useState } from "react";
 import { toast } from "sonner";
 import { Droplet, Loader2, Eye, EyeOff } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
@@ -11,11 +11,15 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
-export default function LoginPage() {
+function LoginForm() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const { login } = useAuth();
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+
+  const redirectTo = searchParams.get("redirect");
+  const sessionExpired = searchParams.get("expired") === "1";
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -26,8 +30,9 @@ export default function LoginPage() {
     setLoading(true);
     try {
       await login(email, password);
-      toast.success("Welcome back!");
-      router.push("/dashboard");
+      toast.success("Welcome back, lifesaver!");
+      const target = redirectTo && redirectTo.startsWith("/") && !redirectTo.startsWith("//") ? redirectTo : "/dashboard";
+      router.push(target);
     } catch (err) {
       toast.error(getApiErrorMessage(err));
     } finally {
@@ -45,15 +50,23 @@ export default function LoginPage() {
             </span>
             Blood Donation
           </Link>
-          <h1 className="text-2xl font-semibold tracking-tight">Welcome back</h1>
-          <p className="text-sm text-muted-foreground">Sign in to your account</p>
+          <h1 className="text-2xl font-semibold tracking-tight">Welcome Back, Lifesaver</h1>
+          <p className="text-sm text-muted-foreground">
+            Sign in to continue saving lives through blood donation
+          </p>
         </div>
+
+        {sessionExpired && (
+          <div className="rounded-lg border border-destructive/50 bg-destructive/10 px-4 py-3 text-center text-sm text-destructive">
+            Your session has expired. Please sign in again.
+          </div>
+        )}
 
         <div className="rounded-xl border border-border bg-card p-6 shadow-sm">
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-2">
               <Label htmlFor="email">Email</Label>
-              <Input id="email" name="email" type="email" required placeholder="you@example.com" />
+              <Input id="email" name="email" type="email" required placeholder="Enter your email address" />
             </div>
             <div className="space-y-2">
               <Label htmlFor="password">Password</Label>
@@ -72,12 +85,20 @@ export default function LoginPage() {
         </div>
 
         <p className="text-center text-sm text-muted-foreground">
-          Don&apos;t have an account?{" "}
+          New to our community?{" "}
           <Link href="/register" className="font-medium text-primary hover:underline">
-            Register
+            Join as a Donor
           </Link>
         </p>
       </div>
     </div>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense fallback={<div className="flex min-h-screen items-center justify-center"><div className="size-8 animate-spin rounded-full border-4 border-primary border-t-transparent" /></div>}>
+      <LoginForm />
+    </Suspense>
   );
 }
