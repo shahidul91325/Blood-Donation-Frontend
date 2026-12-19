@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
-import { Droplet, Loader2, Upload } from "lucide-react";
+import { Droplet, Loader2, Upload, Eye, EyeOff } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { getApiErrorMessage, getApiFieldErrors } from "@/lib/api";
 import { BLOOD_GROUPS } from "@/lib/types";
@@ -23,6 +23,8 @@ export default function RegisterPage() {
   const [errors, setErrors] = useState<Record<string, string[]>>({});
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
   const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirm, setShowConfirm] = useState(false);
   const districts = locationData as District[];
   const upazilas = useMemo(() => districts.find((d) => d.name === district)?.upazilas ?? [], [district, districts]);
 
@@ -147,12 +149,22 @@ export default function RegisterPage() {
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
               <Label htmlFor="password">Password</Label>
-              <Input id="password" name="password" type="password" required placeholder="Min 8 characters" />
+              <div className="relative">
+                <Input id="password" name="password" type={showPassword ? "text" : "password"} required placeholder="Min 8 characters" className="pr-10" />
+                <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground transition-colors hover:text-foreground" tabIndex={-1}>
+                  {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+                </button>
+              </div>
               {errors.password && <p className="text-xs text-destructive">{errors.password[0]}</p>}
             </div>
             <div className="space-y-2">
               <Label htmlFor="confirm_password">Confirm Password</Label>
-              <Input id="confirm_password" name="confirm_password" type="password" required placeholder="Re-enter password" />
+              <div className="relative">
+                <Input id="confirm_password" name="confirm_password" type={showConfirm ? "text" : "password"} required placeholder="Re-enter password" className="pr-10" />
+                <button type="button" onClick={() => setShowConfirm(!showConfirm)} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground transition-colors hover:text-foreground" tabIndex={-1}>
+                  {showConfirm ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+                </button>
+              </div>
               {errors.confirm_password && <p className="text-xs text-destructive">{errors.confirm_password[0]}</p>}
             </div>
           </div>
