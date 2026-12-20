@@ -1,43 +1,19 @@
 import { NextResponse } from "next/server";
-import type { NextRequest } from "next/server";
 
-const AUTH_COOKIE = "bd_token";
-
-const PROTECTED_PATHS = ["/dashboard"];
-const AUTH_PATHS = ["/login", "/register"];
-
-function isProtectedPath(pathname: string): boolean {
-  return PROTECTED_PATHS.some(
-    (p) => pathname === p || pathname.startsWith(`${p}/`),
-  );
-}
-
-function isAuthPath(pathname: string): boolean {
-  return AUTH_PATHS.some((p) => pathname === p);
-}
-
-function isSafeRedirect(url: string): boolean {
-  if (!url || url.length > 2048) return false;
-  return url.startsWith("/") && !url.startsWith("//");
-}
-
-export function proxy(request: NextRequest) {
-  const { pathname } = request.nextUrl;
-  const token = request.cookies.get(AUTH_COOKIE)?.value;
-
-  if (isProtectedPath(pathname) && !token) {
-    const loginUrl = new URL("/login", request.url);
-    loginUrl.searchParams.set("redirect", pathname);
-    return NextResponse.redirect(loginUrl);
-  }
-
-  if (isAuthPath(pathname) && token) {
-    const redirect = request.nextUrl.searchParams.get("redirect");
-    const target =
-      redirect && isSafeRedirect(redirect) ? redirect : "/dashboard";
-    return NextResponse.redirect(new URL(target, request.url));
-  }
-
+/**
+ * Next.js middleware proxy (Next.js 16 convention: `proxy.ts`).
+ *
+ * Auth state is managed client-side via `AuthProvider`/`useAuth`, which
+ * calls `GET /api/auth/me` to restore the session from the httpOnly cookie
+ * set by the Express backend. The backend cookie (`bd_token`) is scoped to
+ * the API host (e.g. `localhost:5000`), so it is NOT sent to the Next.js
+ * host (e.g. `localhost:3000`) and cannot be read here. Server-side cookie
+ * checks would always miss and wrongly redirect authenticated users.
+ *
+ * This middleware is a pass-through; route protection happens in the
+ * dashboard layout and page components after `refreshUser()` resolves.
+ */
+export function proxy() {
   return NextResponse.next();
 }
 

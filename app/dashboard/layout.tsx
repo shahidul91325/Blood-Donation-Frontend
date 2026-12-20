@@ -56,7 +56,10 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     );
   }
 
-  if (!user) return null;
+  if (!user) {
+    router.push("/login");
+    return null;
+  }
 
   const links = user.role === "admin" ? adminLinks : user.role === "volunteer" ? volunteerLinks : donorLinks;
 
